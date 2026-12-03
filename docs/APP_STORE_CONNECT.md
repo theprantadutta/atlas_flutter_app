@@ -1,8 +1,40 @@
 # App Store Connect: handover for a macOS session
 
-Last updated 2026-12-03 from a Windows session (Chrome only, no iOS builds).
-A macOS session should work through the list below, top to bottom. Each step
-says why, with the real numbers behind it.
+Last updated 2026-12-03 by the macOS session that worked through this list.
+Each step says why, with the real numbers behind it. Steps 1 to 5 are done;
+see the status block below for what actually happened, including three places
+where reality did not match the plan.
+
+## Status after the macOS session (2026-12-03)
+
+| Step | State |
+|---|---|
+| 1. Check where iOS stands | Done. 2.1.2 was approved and is live. Nothing was rejected. |
+| 2. Build and submit 2.1.4 (20) | Done. IPA built, uploaded via Transporter, build 20 attached, submitted 2026-12-03. Version is Waiting for Review. **Except step 2.4, the device testing, which nobody has run.** |
+| 3. Listing positioning | Done. Subtitle, keywords, description and promotional text applied in en-US. Name kept. |
+| 4. Localizations | Done. Indonesian, Hindi and Spanish (Mexico) added, each with its own name, subtitle, keywords, description, promotional text and What's New. |
+| 5. Regional prices | Done for 4 countries, effective Dec 4, 2026. See the corrections below. |
+| 6. Screenshots | **Not done.** The 30 screenshots that went to review are the ones carried over from 2.1.2, which still show the pre-Daylight design. |
+| 7. Server notifications | Nothing to do. Already set. |
+| 8. macOS | Not started. |
+
+Three corrections to this document, found by doing the work:
+
+1. **Bangladesh is not possible on iOS.** It is not in Apple's territory list
+   for any of the three products, because Apple has no paid storefront there.
+   The price table below is 4 countries, not 5.
+2. **Apple only sells fixed price tiers**, so three targets moved to the
+   nearest point: Pakistan monthly Rs 699 became Rs 700, Pakistan yearly
+   Rs 3,499 became Rs 3,900, Philippines lifetime 1,999 became 1,990. India
+   and Indonesia landed exactly on the numbers in the table.
+3. **"Keep current price for existing subscribers" was never offered**, because
+   every change is a decrease. Apple moves existing subscribers to the lower
+   price automatically and gives no choice. The lifetime purchase is now on
+   manual pricing in those 4 countries, so Apple will not auto-adjust them for
+   tax or exchange rates.
+
+Still open, in priority order: the device test in step 2.4, the screenshots in
+step 6, then steps 8 and 9.
 
 Related files:
 - `docs/ANALYTICS.md`: events, baseline numbers, how to judge each change.
@@ -48,13 +80,13 @@ characters **remaining**, not used. "0" under the subtitle means full.
 
 ## To do, in order
 
-### 1. Check where iOS stands
+### 1. Check where iOS stands (DONE)
 
 Sign in to App Store Connect (the Windows session was logged out). iOS 2.1.2
 was In Review on 2026-11-24; release it if approved. If it was rejected, read
 the reason first; it may affect step 2.
 
-### 2. Build and submit iOS 2.1.4 (20)
+### 2. Build and submit iOS 2.1.4 (20) (DONE, except the device test in 2.4)
 
 master already contains everything (2.1.3 and 2.1.4). Steps:
 
@@ -91,7 +123,7 @@ master already contains everything (2.1.3 and 2.1.4). Steps:
 > Atlas also asks, gently and rarely, if you'd like to rate it after a day
 > you've fully tended. Plus small fixes and polish.
 
-### 3. Listing: apply the new positioning
+### 3. Listing: apply the new positioning (DONE)
 
 Do this on the 2.1.4 version (name, subtitle and keywords only change with a
 version submission). The current name already fits the niche; keep it.
@@ -111,7 +143,7 @@ Promotional text (editable any time, 170 max):
 > Try Atlas without an account. A gentle habit tracker where a missed day
 > costs nothing, your world keeps growing, and Aurora writes you a letter.
 
-### 4. Listing: add localizations
+### 4. Listing: add localizations (DONE)
 
 App Store Connect, App Information and the version page, add languages:
 Indonesian, Hindi, Spanish (Mexico). Use the copy in
@@ -129,7 +161,7 @@ the console):
 Each localization needs its own keywords field: build it from the keyword
 table in `PLAY_LISTINGS_2026-12.md`, section 1.
 
-### 5. Regional prices (mirror Android)
+### 5. Regional prices (mirror Android) (DONE for 4 countries, Dec 4 2026)
 
 Play prices were changed on 2026-12-03 for new subscribers. Set the closest
 App Store price points for the same countries (Subscriptions, each
@@ -148,7 +180,7 @@ Why: the old prices were straight exchange-rate conversions (₹1,150 a month
 in India, about 3 times ChatGPT Go's ₹399). Choose "keep current price for
 existing subscribers" when asked.
 
-### 6. Screenshots
+### 6. Screenshots (NOT DONE)
 
 - The iOS screenshots still show the old, pre-Daylight design
   (`ios_app_store_screenshots/`, `ipad_app_store_screenshots/`). Capture a
