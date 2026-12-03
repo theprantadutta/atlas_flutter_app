@@ -9,6 +9,7 @@ import 'package:atlas_flutter_app/shared/widgets/layout/adaptive_layout.dart';
 import 'package:atlas_flutter_app/core/gamification/days.dart';
 import 'package:atlas_flutter_app/features/home/widgets/check_in_card.dart';
 import 'package:atlas_flutter_app/features/aurora/widgets/quick_add_sheet.dart';
+import 'package:atlas_flutter_app/features/feedback/review_prompt.dart';
 import 'package:atlas_flutter_app/features/gamification/providers/gamification_providers.dart';
 import 'package:atlas_flutter_app/features/grow/widgets/item_actions.dart';
 import 'package:atlas_flutter_app/features/home/providers/home_prefs.dart';
@@ -131,7 +132,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         _burst++;
       });
       await Future<void>.delayed(const Duration(milliseconds: 2600));
-      if (mounted) setState(() => _celebrating = false);
+      if (!mounted) return;
+      setState(() => _celebrating = false);
+      // A finished day, after the moment has played: the calmest time to
+      // ask for a rating. The rules live in ReviewPrompt.
+      unawaited(ReviewPrompt.maybeAsk());
     });
   }
 

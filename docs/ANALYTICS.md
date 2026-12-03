@@ -49,6 +49,9 @@ Guests (no account, local only, since 2.1.3):
 Using the app: `tend_habit`, `tend_task`, `goal_reached`, `day_complete`,
 `level_up`, `aurora_message`, `aurora_letter`.
 
+Ratings: `review_prompt`, when the native store review sheet is requested
+after a day is complete (the store decides whether it shows).
+
 Money: `paywall_view` {source}, `paywall_dismiss` {source},
 `purchase_start` {product_id, source}, `purchase_complete` {product_id,
 trial, lifetime, source}. `source` values are in `PaywallSource`.

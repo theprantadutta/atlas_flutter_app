@@ -11,6 +11,7 @@ import 'package:atlas_flutter_app/data/database/atlas_database.dart';
 import 'package:atlas_flutter_app/data/repositories/repository_providers.dart';
 import 'package:atlas_flutter_app/data/services/xp_ledger_service.dart';
 import 'package:atlas_flutter_app/features/auth/providers/auth_provider.dart';
+import 'package:atlas_flutter_app/features/feedback/review_prompt.dart';
 import 'package:atlas_flutter_app/features/progress/providers/progress_providers.dart';
 import 'package:atlas_flutter_app/features/tasks/providers/task_providers.dart'
     show currentUserIdProvider;
@@ -210,6 +211,7 @@ class TendController {
       level: LevelInfo.of(before + xp).level,
     );
     Telemetry.taskTended(type: _taskType(task.type), category: task.category);
+    ReviewPrompt.noteTended();
     _reportLevelUp(before, xp);
     return TendOutcome(
       xp: xp,
@@ -293,6 +295,7 @@ class TendController {
       level: LevelInfo.of(before + xp).level,
     );
     Telemetry.habitTended(frequency: habit.frequency, category: habit.category);
+    ReviewPrompt.noteTended();
     _reportLevelUp(before, xp);
     return TendOutcome(
       xp: xp,

@@ -199,6 +199,10 @@ class Telemetry {
 
   static void letterWritten() => _event('aurora_letter');
 
+  /// The native store review sheet was requested. The store decides whether
+  /// it actually shows, and never says whether a rating was left.
+  static void reviewPrompted() => _event('review_prompt');
+
   // ─── Paywall ───────────────────────────────────────────────────────
 
   /// Where the open paywall was reached from, so purchases can be credited
