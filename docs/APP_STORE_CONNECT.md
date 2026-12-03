@@ -1,108 +1,204 @@
 # App Store Connect: handover for a macOS session
 
-Written 2026-11-24 from a Windows session that can read and edit App Store
-Connect in Chrome but cannot build or upload iOS binaries. A macOS session
-should work through the list below. Measurement context and the baseline
-numbers are in `docs/ANALYTICS.md`; listing copy rules are in
-`STORE_LISTING.md`.
+Last updated 2026-12-03 from a Windows session (Chrome only, no iOS builds).
+A macOS session should work through the list below, top to bottom. Each step
+says why, with the real numbers behind it.
+
+Related files:
+- `docs/ANALYTICS.md`: events, baseline numbers, how to judge each change.
+- `docs/store_listings/PLAY_LISTINGS_2026-12.md`: the December positioning and
+  the full listing copy in en, id, hi and es (reuse it for iOS).
+- `docs/store_listings/SCREENSHOT_CAPTIONS.md` and `tool/screenshots/`:
+  translated screenshot captions and the script that composes them (if
+  present; made 2026-12-03).
+- `docs/growth/OUTREACH_KIT_2026-12.md`: outreach drafts (owner posts them).
+- `STORE_LISTING.md`: keyword rules for both stores.
 
 App: **Atlas: Habits & Self-Care**, Apple ID `6797224284`, bundle
-`com.pranta.atlas`, SKU `atlas`. Console: https://appstoreconnect.apple.com/apps/6797224284
+`com.pranta.atlas`, SKU `atlas`. Console:
+https://appstoreconnect.apple.com/apps/6797224284
 
-## State on 2026-11-24
+Reading the console: the small number under the Name and Subtitle fields is
+characters **remaining**, not used. "0" under the subtitle means full.
 
-| Item | State |
+## Why all this (December 2026 audit, real numbers)
+
+- Play, last 28 days: 20.4K impressions, 270 listing visitors, 1.9%
+  conversion, about 20 real new users (after removing Google's test robots,
+  Apple reviewers and our own phones). 62 real accounts ever, 13% came back
+  on a second day, 0 paying. iOS: about 500 impressions, 16 page views and 8
+  downloads a month (page to download ~50%, fine; volume is the problem).
+- 64% of Play search visitors typed just "atlas". Generic "habit tracker" is
+  owned by apps with millions of installs.
+- Decision: position Atlas as the **gentle, no-guilt self-care habit
+  tracker**, localize the listing for the countries that send traffic
+  (Indonesia, India, Paraguay and Latin America), lower prices there, and get
+  first ratings with an in-app prompt.
+
+## What Android already has (to mirror on iOS)
+
+| Change | Android state |
 |---|---|
-| iOS 2.1.1 | Ready for Distribution (live) |
-| iOS 2.1.2 | In Review. App information is locked until it clears |
-| Name | `Atlas: Habits & Self-Care` (25/30) |
-| Subtitle | `Daily routines, goals, streaks` (30/30) |
-| Keywords | `tracker,routine,goal,task,todo,streak,wellbeing,journal,mindfulness,productivity,reminder,planner` (97/100) |
-| Category | Health & Fitness, secondary Productivity |
-| App Store Server Notifications, production | **Set today** to `https://atlas.pranta.dev/api/v1/billing/apple/notifications` |
-| App Store Server Notifications, sandbox | Deliberately empty (see below) |
-| 30-day funnel | 504 impressions, 16 product page views, 8 first downloads (page to download ~50%, healthy) |
-
-Note on reading the console: the small number under the Name and Subtitle
-fields is characters **remaining**, not used. A "0" under the subtitle means
-it is full, not empty.
+| 2.1.3 (19): guest mode ("Try it without an account"), cancelled purchase no longer a fatal crash, activation analytics | Live |
+| 2.1.4 (20): store rating prompt after a fully tended day | In review since 2026-12-03 |
+| Listing renamed "Atlas: Self-Care Habit Tracker", new short and full description | Live |
+| Listing translations: Indonesian, Hindi, Spanish (Latin America) | Live |
+| Lower prices in India, Indonesia, Bangladesh, Pakistan, Philippines | Live (new subscribers only) |
+| Translated screenshot captions (id, es-419) | Being uploaded |
 
 ## To do, in order
 
-### 1. Ship the next iOS build (needs a Mac)
+### 1. Check where iOS stands
 
-master holds **2.1.3 (19)**, sent to Play review on 2026-11-24:
-- Guest mode: "Try it without an account" on sign-up (Apple's Guideline
-  5.1.1 favours not forcing an account, so mention it in the review notes).
-  Test on a device: start as a guest, tend something, then make an account
-  and confirm the data is still there (that upgrade was not tested on a
-  device from Windows, only by unit test).
-- `795911d`: a cancelled purchase is no longer reported to Crashlytics as a
-  fatal crash.
-- Activation and guest analytics, see `docs/ANALYTICS.md`.
+Sign in to App Store Connect (the Windows session was logged out). iOS 2.1.2
+was In Review on 2026-11-24; release it if approved. If it was rejected, read
+the reason first; it may affect step 2.
 
-Steps: wait for 2.1.2 to finish review (release it if approved), pull
-master, confirm `pubspec.yaml` version (bump to the next patch and build
-number if the Android release hasn't already), `flutter build ipa
---release`, upload with Xcode Organizer or Transporter, attach the build to a
-new version, and submit. What's New (no em or en dashes, house style):
+### 2. Build and submit iOS 2.1.4 (20)
 
-> You can now try Atlas without an account. Tap "Try it without an account"
-> and start right away: habits, tasks, goals, your world and reminders all
-> work on your device. Make a free account whenever you like to meet Aurora,
-> and everything you've tended comes with you.
+master already contains everything (2.1.3 and 2.1.4). Steps:
+
+1. `git pull`, check `pubspec.yaml` says `2.1.4+20`.
+2. `flutter build ipa --release`, upload with Xcode Organizer or Transporter.
+3. New version 2.1.4 in App Store Connect, attach the build.
+4. Test on a real iPhone before submitting:
+   - Fresh install, Skip intro, "Try it without an account", setup, tend a
+     habit, kill and reopen (guest must persist).
+   - **Make an account from the guest** (Profile, "Make a free account") and
+     confirm the habits are still there. This upgrade has only been tested
+     by unit test (`test/data/database/reassign_user_test.dart`), never on a
+     device.
+   - Aurora tab as a guest shows "Make a free account", not an error.
+   - Rating prompt: iOS uses `SKStoreReviewController` through the
+     `in_app_review` plugin. In a debug build the sheet always shows; in
+     TestFlight it never shows; in production Apple limits it to 3 times a
+     year. To trigger it in debug, tend things on 3 different days (or
+     edit the prefs keys `review_prompt_tend_days`, see
+     `lib/features/feedback/review_prompt.dart`), then finish a whole day.
+     On Android this was verified on a device on 2026-12-03: Play's rating
+     sheet appeared right after the 100% moment.
+5. App Review notes: add one line, "Atlas can be used without an account
+   (Try it without an account on the sign-up screen); Aurora, purchases and
+   sync ask for a free account." Keep the existing demo account notes; never
+   copy them anywhere else.
+6. What's New (no em or en dashes, house style), en-US:
+
+> You can now try Atlas without an account, and start right away: habits,
+> tasks, goals, your world and reminders all work on your device. Make a
+> free account whenever you like to meet Aurora, and everything you've
+> tended comes with you.
 >
-> Also: cancelling a purchase no longer counts as an error, plus a few small
-> fixes.
+> Atlas also asks, gently and rarely, if you'd like to rate it after a day
+> you've fully tended. Plus small fixes and polish.
 
-(Same text as the Play 2.1.3 release notes.)
+### 3. Listing: apply the new positioning
 
-The review notes and demo account are already on the version page; carry
-them over, don't paste them anywhere else.
+Do this on the 2.1.4 version (name, subtitle and keywords only change with a
+version submission). The current name already fits the niche; keep it.
 
-### 2. Keywords (after 2.1.2 clears review)
+| Field | Now | New |
+|---|---|---|
+| Name | `Atlas: Habits & Self-Care` | keep |
+| Subtitle | `Daily routines, goals, streaks` | `Gentle habit tracker, no guilt` (30/30) |
+| Keywords | `tracker,routine,goal,task,todo,streak,wellbeing,journal,mindfulness,productivity,reminder,planner` | `routine,goal,streak,task,todo,planner,journal,mindful,productivity,reminder,wellbeing,mood,focus` (96/100) |
 
-The subtitle already contains "routines", "goals" and "streaks", and Apple
-pools name, subtitle and keywords, so `routine`, `goal` and `streak` in the
-keywords field are wasted. Proposed (99/100, singular, no spaces, nothing
-from the name or subtitle):
+Keyword rules: singular, no spaces, nothing already in the name or subtitle
+(Apple pools them). Description: reuse the en-US full description from
+`PLAY_LISTINGS_2026-12.md`, replacing "can be managed in your Google Play
+account" with "can be managed in your Apple ID subscription settings".
+Promotional text (editable any time, 170 max):
 
-```
-tracker,task,todo,planner,journal,mindful,productivity,reminder,wellbeing,mood,focus,ritual,offline
-```
+> Try Atlas without an account. A gentle habit tracker where a missed day
+> costs nothing, your world keeps growing, and Aurora writes you a letter.
 
-Keywords only change with a new version submission, so put this on the
-version from step 1. Record the date in the "Changes to judge" table in
-`docs/ANALYTICS.md`, then compare impressions and search-sourced downloads
-(Analytics > Acquisition > Sources) 28 days later.
+### 4. Listing: add localizations
 
-### 3. Server notifications check
+App Store Connect, App Information and the version page, add languages:
+Indonesian, Hindi, Spanish (Mexico). Use the copy in
+`PLAY_LISTINGS_2026-12.md` (iOS name and subtitle are both 30 max; keep the
+"app is in English" line at the end of each description; swap the Google
+Play subscription sentence as above). Suggested subtitles (check counts in
+the console):
 
-The production URL is set, and the endpoint answers 200. To confirm real
-traffic: after the next iOS subscription event (purchase, renewal, cancel),
-check the API logs for `POST /api/v1/billing/apple/notifications`, then the
-matching row in the `purchases` table. The handler verifies Apple's signed
-payload itself (`AppleNotificationParser`) and needs no extra config.
+| Language | Subtitle |
+|---|---|
+| Indonesian | `Habit tracker lembut, tanpa rasa bersalah` is too long; use `Kebiasaan baik tanpa beban` |
+| Hindi | `Gentle habit tracker, no guilt` (Indian users search in English) |
+| Spanish (Mexico) | `Hábitos y autocuidado sin culpa` is 31, use `Hábitos sin culpa, con calma` |
 
-**Sandbox is left empty on purpose.** The backend has one database, and the
-handler doesn't check the notification's environment, so sandbox
-(TestFlight/test-account) events would change real accounts. Only set a
-sandbox URL once the handler ignores `environment == "Sandbox"` or there is
-a staging API.
+Each localization needs its own keywords field: build it from the keyword
+table in `PLAY_LISTINGS_2026-12.md`, section 1.
 
-### 4. Screenshots
+### 5. Regional prices (mirror Android)
 
-The App Store screenshots still show the pre-Daylight design
-(`ios_app_store_screenshots/`, `ipad_app_store_screenshots/`); Play already
-has the Daylight set. Capture new ones on a simulator with seeded demo data
-(lead with the living world and the habit list, not the login screen) and
-upload with the next version.
+Play prices were changed on 2026-12-03 for new subscribers. Set the closest
+App Store price points for the same countries (Subscriptions, each
+subscription, Subscription Prices, edit by country; and the lifetime in-app
+purchase `atlas_founder_lifetime`). US prices stay $9.99 / $99.99 / $199.99.
 
-### 5. Don't do
+| Country | Monthly | Yearly | Lifetime |
+|---|---|---|---|
+| India | ₹299 | ₹1,499 | ₹2,999 |
+| Indonesia | Rp 49,000 | Rp 299,000 | Rp 599,000 |
+| Bangladesh | about $3 (৳349 on Play) | about $15 | about $29 |
+| Pakistan | Rs 699 (or nearest) | Rs 3,499 | Rs 6,999 |
+| Philippines | ₱199 | ₱999 | ₱1,999 |
 
-- Don't rename the app without numbers: the name is fine and the page
-  converts at ~50%. The iOS problem is volume (504 impressions/month), which
-  keywords and screenshots address.
+Why: the old prices were straight exchange-rate conversions (₹1,150 a month
+in India, about 3 times ChatGPT Go's ₹399). Choose "keep current price for
+existing subscribers" when asked.
+
+### 6. Screenshots
+
+- The iOS screenshots still show the old, pre-Daylight design
+  (`ios_app_store_screenshots/`, `ipad_app_store_screenshots/`). Capture a
+  new set on a simulator or iPhone with the example data on (lead with the
+  growing world, the habit list and Aurora's letter, not the login screen).
+  Sizes: 6.9" iPhone (1320x2868) is the required set; 13" iPad if the iPad
+  app stays enabled.
+- Localized captions: the Play set has Indonesian and Spanish captions made
+  by `tool/screenshots/compose_localized.py` (strings in
+  `docs/store_listings/SCREENSHOT_CAPTIONS.md`). Run the same script against
+  the new iOS captures for the Indonesian and Spanish localizations.
+- The app UI itself is English only, so screenshots show English screens.
+
+### 7. Server notifications check
+
+Production URL is set to
+`https://atlas.pranta.dev/api/v1/billing/apple/notifications` (answers 200).
+After the next real iOS subscription event, check the API logs for
+`POST /api/v1/billing/apple/notifications` and the matching row in
+`purchases`. **Sandbox URL stays empty on purpose**: the handler doesn't
+check `environment`, and there is one database, so TestFlight events would
+change real accounts. Only set it once the handler ignores sandbox or there
+is a staging API.
+
+### 8. macOS
+
+Atlas is not on the Mac App Store; the `macos/` folder is the Flutter
+template and has never been shipped. Options, cheapest first:
+1. In App Store Connect, Pricing and Availability, make sure "iPhone and iPad
+   Apps on Apple Silicon Macs" is on, so Mac users can install the iPad app
+   with no extra work.
+2. A real macOS build is a separate project (window sizing, menus, sign in
+   with Apple on macOS, StoreKit for Mac, notarization). Don't start it
+   without numbers that say Mac users want it.
+
+### 9. After shipping
+
+- Add each change with its date to the "Changes to judge" table in
+  `docs/ANALYTICS.md`.
+- 28 days after the listing changes go live, compare App Store Analytics >
+  Acquisition > Sources (search vs browse) and downloads by territory
+  against the baseline above.
+- In-app localization (UI in Indonesian and Spanish, Aurora replying in the
+  user's language) is the next big step if the translated listings bring
+  visitors from those countries. Pinpoint did it with gen-l10n ARB files and
+  an in-app language setting; see that project for the pattern.
+
+## Don't do
+
 - Don't put credentials, review-account details or personal contact info in
   any repo file or chat.
 - No co-author or AI attribution in commit messages (owner's rule).
+- No em or en dashes in any user-facing copy (house style).

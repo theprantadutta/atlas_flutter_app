@@ -114,3 +114,6 @@ login 11, signup 2, setup 7. That is ~70% lost between the intro and setup.
 | 2026-11-24 | Play title "Atlas" to "Atlas: Habit Tracker & Planner", short description now says "habit tracker & daily planner" (sent for review) | Search-term mix and listing conversion, 28 days after approval |
 | 2026-11-24 | iOS App Store Server Notifications URL set | Backend logs for `apple/notifications`; iOS renewals/cancels reflected in `purchases` |
 | 2.1.3 | Guest mode ("Try it without an account"); `first_tend` / `day0_three_tends`; cancelled purchases no longer fatal | First-run funnel step 3 to 4 (was ~30% before 2.1.2), `guest_start` vs `auth_attempt`, `guest_upgrade` rate, D1/D7 split by Account type, Crashlytics crash-free users |
+| 2026-12-03 | Play listing repositioned: "Atlas: Self-Care Habit Tracker", gentle no-guilt copy; Indonesian, Hindi and Spanish (LatAm) listings added | Search-term mix, listing visitors by country, conversion, 28 days after approval |
+| 2026-12-03 | Lower Play prices for new subscribers in IN, ID, BD, PK, PH (e.g. India Rs 1,150 to 299 a month) | paywall_view to purchase_start to purchase_complete by country |
+| 2.1.4 | Store rating prompt after a fully tended day (`review_prompt`) | Play ratings count (was 0), review_prompt events |
