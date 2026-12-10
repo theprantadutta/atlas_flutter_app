@@ -117,3 +117,26 @@ login 11, signup 2, setup 7. That is ~70% lost between the intro and setup.
 | 2026-12-03 | Play listing repositioned: "Atlas: Self-Care Habit Tracker", gentle no-guilt copy; Indonesian, Hindi and Spanish (LatAm) listings added | Search-term mix, listing visitors by country, conversion, 28 days after approval |
 | 2026-12-03 | Lower Play prices for new subscribers in IN, ID, BD, PK, PH (e.g. India Rs 1,150 to 299 a month) | paywall_view to purchase_start to purchase_complete by country |
 | 2.1.4 | Store rating prompt after a fully tended day (`review_prompt`) | Play ratings count (was 0), review_prompt events |
+
+## Readings
+
+### 2026-12-10 (one week after the Dec 3 changes; Play data lags to Dec 6)
+
+Too early and too small to judge; nothing has moved yet.
+
+| Metric | Value | vs baseline |
+|---|---|---|
+| Play listing visitors, Dec 3 to 6 | 17 (4 days) | same pace as before (~270 per 28 days is ~39 per 4 days, so slightly lower) |
+| Play listing conversion, 28 days | 3.7% | was 1.9%, but the window is mostly pre-change |
+| Play impressions, 28 days | 17.7K | down 60%, still falling since the early-Nov peak |
+| Play installs, Dec 3 to 8 | 0 (last were 2 on Dec 2) | |
+| Search term "atlas" share | 62% (105 of 169, 28 days) | was 64% |
+| Play ratings | 0 | 0 |
+| GA, Dec 3 to 9 | 14 first opens (about 9 to 10 real after removing our A24, a test robot and likely Apple reviewers), 2 guest_start, 8 setup_complete, 2 first_tend, 1 day0_three_tends, 0 review_prompt | new events firing correctly |
+| Revenue | $0 | $0 |
+| Crash-free users, 7 days | 100% | |
+
+Notes: the production database no longer accepts direct connections on 5432
+(the API is healthy), so account counts weren't read this time. iOS 2.1.4
+was submitted Dec 3 by the macOS session (see `docs/APP_STORE_CONNECT.md`).
+Next reading: the 28-day comparison on or after 2026-12-31.
