@@ -140,3 +140,36 @@ Notes: the production database no longer accepts direct connections on 5432
 (the API is healthy), so account counts weren't read this time. iOS 2.1.4
 was submitted Dec 3 by the macOS session (see `docs/APP_STORE_CONNECT.md`).
 Next reading: the 28-day comparison on or after 2026-12-31.
+
+### 2026-12-24 (three weeks after the Dec 3 changes, 2.1.4 live throughout)
+
+Correction to the reading above: installs after Dec 3 were not zero, Play's
+data was late. Dec 8 had 2.
+
+Equal 18-day windows on Play:
+
+| Metric | Nov 15 to Dec 2 | Dec 3 to 20 |
+|---|---|---|
+| Listing visitors | 115 | 86 |
+| Install clicks | 8 (7%) | 7 (8%) |
+| Search visitors, term "atlas" | about 70 | 11 |
+| Search visitors, other terms | about 37 | 70 |
+
+The listing now draws better matched people, but installs are flat.
+
+| Other | Value |
+|---|---|
+| Play installs, Dec 3 to 22 | 8 |
+| Impressions, 28 days | 16K, steady at 450 to 740 a day |
+| Play and App Store ratings | 0 and 0 (review_prompt fired for 1 person) |
+| Search rank (Play web, top 30) | "atlas habit" US #1, "habitos y autocuidado" MX #26, all other niche terms not listed |
+| Paywall, Dec 4 to 23 | 3 views, 0 purchase starts, $0 |
+| Crash-free users, 30 days | 100%; the 11 "Sync failed" non-fatals are mostly SignalR failing to connect, grouped under an old title |
+
+First run, GA users Dec 4 to 23: first_open 18 (4 are Google's IN2025 test
+robots), intro 15, auth_attempt 10, guest_start 1, setup_complete 9, Home 14,
+first_tend 3, day0_three_tends 1. Day 1 retention is about 5%.
+
+**Biggest leak: Home to first habit.** 14 people reached Home, 3 ever tended.
+A new person meets the examples sheet, a 3-step tour and the reminders sheet
+before they can tap Tend. That this causes the drop is a hypothesis.
