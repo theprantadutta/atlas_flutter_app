@@ -117,7 +117,7 @@ login 11, signup 2, setup 7. That is ~70% lost between the intro and setup.
 | 2026-12-03 | Play listing repositioned: "Atlas: Self-Care Habit Tracker", gentle no-guilt copy; Indonesian, Hindi and Spanish (LatAm) listings added | Search-term mix, listing visitors by country, conversion, 28 days after approval |
 | 2026-12-03 | Lower Play prices for new subscribers in IN, ID, BD, PK, PH (e.g. India Rs 1,150 to 299 a month) | paywall_view to purchase_start to purchase_complete by country |
 | 2.1.4 | Store rating prompt after a fully tended day (`review_prompt`) | Play ratings count (was 0), review_prompt events |
-| 2.1.5 | First minute: no examples question, no automatic tour, reminders asked after the first tend (or on a later day), "Start here" with a do-it-now first step at the top of Home | Share of `setup_complete` users with `first_tend`, app version 2.1.5 only. Before: 5 of 14 |
+| 2.1.5 (Play review sent 2026-12-24) | First minute: no examples question, no automatic tour, reminders asked after the first tend (or on a later day), "Start here" with a do-it-now first step at the top of Home | Share of `setup_complete` users with `first_tend`, app version 2.1.5 only. Before: 5 of 14 |
 | 2.1.5 | `page`, `focus_count` and `trial` sent as text | "Intro page" and "Setup focus count" stop showing "(not set)" |
 
 ## Readings
