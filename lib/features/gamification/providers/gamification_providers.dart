@@ -122,6 +122,14 @@ final playerStatsProvider = Provider.autoDispose<PlayerStats>((ref) {
   );
 });
 
+/// True only once the ledger has loaded and holds nothing: this person has
+/// never tended anything. False while loading, so nobody with a history is
+/// taken for a newcomer.
+final neverTendedProvider = Provider.autoDispose<bool>((ref) {
+  if (!ref.watch(progressEntriesStreamProvider).hasValue) return false;
+  return ref.watch(playerStatsProvider.select((s) => s.totalXp == 0));
+});
+
 // ─── Tending ────────────────────────────────────────────────────────
 
 /// What a tend did, so the UI can celebrate (and undo) precisely.

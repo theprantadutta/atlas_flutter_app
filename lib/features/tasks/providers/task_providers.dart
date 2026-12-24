@@ -33,6 +33,28 @@ class TaskActions {
   final _uuid = const Uuid();
 
 
+  /// One small thing for today that doesn't come back once it's done. Due
+  /// today without a time, so it sits on Home and schedules no reminder.
+  Future<void> createFirstStep({
+    required String userId,
+    required String title,
+    required String category,
+  }) async {
+    final now = DateTime.now();
+    await _dao.insertTask(TasksCompanion(
+      id: Value(_uuid.v4()),
+      userId: Value(userId),
+      title: Value(title),
+      type: const Value('longTerm'),
+      category: Value(category),
+      xpReward: const Value(10),
+      dueDate: Value(DateTime(now.year, now.month, now.day)),
+      createdAt: Value(now),
+      updatedAt: Value(now),
+      isDirty: const Value(true),
+    ));
+  }
+
   Future<void> create({
     required String userId,
     required String title,

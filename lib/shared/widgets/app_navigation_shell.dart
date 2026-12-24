@@ -61,6 +61,10 @@ class _AppNavigationShellState extends ConsumerState<AppNavigationShell> {
   /// Whether the notification primer has already been considered this session.
   bool _primerConsidered = false;
 
+  /// Whether anything had been tended when the shell first looked, so an ask
+  /// that follows the very first tend can wait for its moment to play.
+  bool? _hadTendedAtStart;
+
   bool _quickAddOpen = false;
 
   @override
@@ -131,20 +135,39 @@ class _AppNavigationShellState extends ConsumerState<AppNavigationShell> {
     AtlasToast.info(context, 'Press back again to leave Atlas.');
   }
 
-  /// Ask about notifications once the tour is out of the way.
-  void _considerNotificationPrimer(OnboardingState onboarding, int tabIndex) {
+  /// Ask about notifications once it's earned: after the first tend, or on a
+  /// later day. Never while the tour is open.
+  void _considerNotificationPrimer(
+    OnboardingState onboarding,
+    int tabIndex, {
+    required bool tended,
+  }) {
     if (_primerConsidered) return;
+    final hadTended = _hadTendedAtStart ??= tended;
     if (tabIndex != 0) return;
     if (!onboarding.loaded ||
         !onboarding.setupComplete ||
-        !onboarding.coachMarksSeen) {
+        !onboarding.coachMarksSeen ||
+        !notificationAskEarned(
+          tended: tended,
+          setupDay: onboarding.setupDay,
+          now: DateTime.now(),
+        )) {
       return;
     }
 
     _primerConsidered = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      maybeShowNotificationPrimer(context, ref, tourFinished: true);
+      maybeShowNotificationPrimer(
+        context,
+        ref,
+        settle: hadTended
+            ? const Duration(milliseconds: 900)
+            : const Duration(milliseconds: 3500),
+        stillWelcome: () =>
+            mounted && widget.location == '/' && !_quickAddOpen,
+      );
     });
   }
 
@@ -157,7 +180,11 @@ class _AppNavigationShellState extends ConsumerState<AppNavigationShell> {
     final atRoot = _tabRoots.contains(widget.location);
     final tabIndex = shell.currentIndex == kProfileBranch ? -1 : shell.currentIndex;
 
-    _considerNotificationPrimer(ref.watch(onboardingProvider), shell.currentIndex);
+    _considerNotificationPrimer(
+      ref.watch(onboardingProvider),
+      shell.currentIndex,
+      tended: ref.watch(playerStatsProvider.select((s) => s.totalXp > 0)),
+    );
 
     // Keep the day rolling over and discoveries happening wherever you are.
     ref.watch(dailyRolloverProvider);

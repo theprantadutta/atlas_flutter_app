@@ -88,7 +88,15 @@ class _AtlasAppState extends ConsumerState<AtlasApp>
     // runs while the UI says sync is unavailable, or vice versa.
     ref.listenManual<bool>(
       canSyncProvider,
-      (prev, next) => offlineManager.setEntitled(next),
+      (prev, next) {
+        offlineManager.setEntitled(next);
+        // Realtime only announces that another device synced.
+        if (next) {
+          _connectSignalR();
+        } else {
+          ref.read(signalRServiceProvider).disconnect();
+        }
+      },
       fireImmediately: true,
     );
   }
@@ -193,7 +201,7 @@ class _AtlasAppState extends ConsumerState<AtlasApp>
   void _connectSignalR() {
     final signalR = ref.read(signalRServiceProvider);
     final authState = ref.read(authProvider);
-    if (!authState.hasAccount) return;
+    if (!authState.hasAccount || !ref.read(canSyncProvider)) return;
 
     signalR.connect();
 

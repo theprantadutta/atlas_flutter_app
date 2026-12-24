@@ -230,7 +230,7 @@ class Telemetry {
     required bool lifetime,
   }) => _event('purchase_complete', {
     'product_id': productId,
-    'trial': trial ? 1 : 0,
+    'trial': trial ? '1' : '0',
     'lifetime': lifetime ? 1 : 0,
     'source': _paywallSource,
   });
@@ -241,12 +241,13 @@ class Telemetry {
   // intro page 1 → 2 → 3 → how the intro was left → sign-in attempted →
   // signed in (or why not) → setup finished.
 
-  /// [page] counts from 1.
-  static void introPage(int page) => _event('intro_page', {'page': page});
+  /// [page] counts from 1. Sent as text: GA shows a number sent to one of
+  /// its custom dimensions as "(not set)". Same for `focus_count` and `trial`.
+  static void introPage(int page) => _event('intro_page', {'page': '$page'});
 
   /// [action] is `skip`, `create_account` or `have_account`.
   static void introLeft(String action, {required int page}) =>
-      _event('intro_exit', {'action': _key(action), 'page': page});
+      _event('intro_exit', {'action': _key(action), 'page': '$page'});
 
   /// [where] is `auth` (agreed by continuing on the sign-in screens) or
   /// `gate` (the full documents screen, shown when they change).
@@ -262,7 +263,7 @@ class Telemetry {
       _event('auth_fail', {'method': _key(method), 'kind': _key(kind)});
 
   static void setupCompleted({required int focusCount}) {
-    _event('setup_complete', {'focus_count': focusCount});
+    _event('setup_complete', {'focus_count': '$focusCount'});
     _activation((a) async {
       await a.setupFinished();
       return null;

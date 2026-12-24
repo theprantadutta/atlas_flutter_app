@@ -9,7 +9,7 @@ import 'package:atlas_flutter_app/features/gamification/providers/gamification_p
 import 'package:atlas_flutter_app/features/home/providers/home_provider.dart';
 import 'package:atlas_flutter_app/features/home/screens/home_screen.dart';
 import 'package:atlas_flutter_app/features/notifications/providers/notification_providers.dart';
-import 'package:atlas_flutter_app/features/onboarding/providers/starter_data_provider.dart';
+import 'package:atlas_flutter_app/features/onboarding/providers/onboarding_provider.dart';
 import 'package:atlas_flutter_app/shared/widgets/daylight/daylight.dart';
 
 import '../helpers/golden.dart';
@@ -49,19 +49,21 @@ HomeView sampleHome({int done = 2, bool ready = true}) {
   );
 }
 
-List overridesFor(HomeView view) => [
+List overridesFor(HomeView view, {bool firstRun = false}) => [
       homeProvider.overrideWithValue(view),
       unreadNotificationCountProvider.overrideWith((ref) => Stream.value(2)),
       auroraNudgeProvider.overrideWithValue(null),
       // The check-in card depends on the clock; goldens show Home without it.
       checkInPromptProvider.overrideWithValue(null),
       dailyRolloverProvider.overrideWithValue(null),
-      starterDataProvider.overrideWith(_Chosen.new),
+      neverTendedProvider.overrideWithValue(firstRun),
+      onboardingProvider.overrideWith(_SetUp.new),
     ];
 
-class _Chosen extends StarterDataController {
+class _SetUp extends OnboardingController {
   @override
-  StarterDataState build() => const StarterDataState(loaded: true, choiceMade: true);
+  OnboardingState build() => const OnboardingState(
+      loaded: true, introSeen: true, setupComplete: true, coachMarksSeen: true);
 }
 
 void main() {
@@ -78,6 +80,24 @@ void main() {
       );
     });
   }
+
+  testWidgets('before the first tend, what to do comes first', (tester) async {
+    await pumpPhone(tester, const HomeScreen(),
+        overrides: overridesFor(sampleHome(done: 1), firstRun: true));
+    await settle(tester);
+    expect(find.text('Up next'), findsNothing);
+    final start = tester.getTopLeft(find.text('Start here')).dy;
+    expect(start, lessThan(tester.getTopLeft(find.text('Level 3')).dy));
+    // The Tend button is on screen without scrolling, clear of the nav bar.
+    expect(tester.getBottomLeft(find.text('Tend')).dy, lessThan(kPhone.height - 120));
+  });
+
+  testWidgets('afterwards Home is back to normal', (tester) async {
+    await pumpPhone(tester, const HomeScreen(), overrides: overridesFor(sampleHome(done: 1)));
+    await settle(tester);
+    expect(find.text('Start here'), findsNothing);
+    expect(find.text('Up next'), findsOneWidget);
+  });
 
   testWidgets('a half-loaded day passes no verdict', (tester) async {
     // Only finished items have arrived so far: everything shown is done, but

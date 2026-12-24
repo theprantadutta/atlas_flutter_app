@@ -5,6 +5,21 @@ Each step says why, with the real numbers behind it. Steps 1 to 5 are done;
 see the status block below for what actually happened, including three places
 where reality did not match the plan.
 
+## Next for a macOS session: ship 2.1.5 (21), added 2026-12-24
+
+2.1.4 is live on the App Store. 2.1.5 improves the first minute after setup;
+the reasons and numbers are in `docs/ANALYTICS.md` (2026-12-24, second look).
+
+1. Pull master, build and upload 2.1.5 (21).
+2. Test on a real iPhone, fresh install, "Try it without an account":
+   - Setup leads straight to Home: no examples question, no tour, no sheet.
+   - "Start here" is under the hero with "Take three slow breaths" and Tend.
+   - After Tend, the reminders sheet comes about 4 seconds later, once.
+   - Make an account afterwards: what was tended must still be there.
+3. What's New, all languages: copy from `docs/store_listings/RELEASE_NOTES_2.1.5.md`.
+4. The screenshots are still the old design (step 6 below). Best done now, before
+   the New Year posts send people to the page.
+
 ## Status after the macOS session (2026-12-03)
 
 | Step | State |

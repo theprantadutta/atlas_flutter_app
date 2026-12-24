@@ -12,6 +12,7 @@ class SignalRService {
 
   HubConnection? _hubConnection;
   bool _isConnected = false;
+  bool _connecting = false;
 
   // ─── Event Streams ──────────────────────────────────────────
 
@@ -35,7 +36,8 @@ class SignalRService {
   // ─── Connection Management ──────────────────────────────────
 
   Future<void> connect() async {
-    if (_isConnected) return;
+    if (_isConnected || _connecting) return;
+    _connecting = true;
 
     try {
       final token = await _tokenService.getAccessToken();
@@ -109,6 +111,8 @@ class SignalRService {
     } catch (e) {
       _isConnected = false;
       _log.e('SignalR: Failed to connect', error: e);
+    } finally {
+      _connecting = false;
     }
   }
 

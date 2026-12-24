@@ -4,12 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:atlas_flutter_app/core/gamification/ledger.dart';
 import 'package:atlas_flutter_app/features/notifications/providers/notification_engine.dart';
 import 'package:atlas_flutter_app/features/achievements/providers/achievement_providers.dart';
 import 'package:atlas_flutter_app/features/avatar/providers/avatar_providers.dart';
 import 'package:atlas_flutter_app/features/gamification/providers/gamification_providers.dart';
 import 'package:atlas_flutter_app/features/onboarding/providers/onboarding_provider.dart';
-import 'package:atlas_flutter_app/features/onboarding/providers/starter_data_provider.dart';
 import 'package:atlas_flutter_app/features/world/providers/world_view.dart';
 import 'package:atlas_flutter_app/shared/themes/app_theme.dart';
 import 'package:atlas_flutter_app/shared/widgets/app_navigation_shell.dart';
@@ -68,10 +68,8 @@ class _Onboarded extends OnboardingController {
       loaded: true, introSeen: true, setupComplete: true, coachMarksSeen: true);
 }
 
-class _Chosen extends StarterDataController {
-  @override
-  StarterDataState build() => const StarterDataState(loaded: true, choiceMade: true);
-}
+final _stats = PlayerStats(
+    totalXp: 40, level: LevelInfo.of(40), streak: 1, bestStreak: 1, xpToday: 0, tendedToday: 0);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({'atlas_notification_primer_shown': true}));
@@ -88,7 +86,7 @@ void main() {
         avatarStatsSyncProvider.overrideWithValue(null),
         reminderSyncProvider.overrideWithValue(null),
         inboxMomentsProvider.overrideWithValue(null),
-        starterDataProvider.overrideWith(_Chosen.new),
+        playerStatsProvider.overrideWithValue(_stats),
       ],
       child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
     ));
@@ -142,7 +140,7 @@ void main() {
           avatarStatsSyncProvider.overrideWithValue(null),
           reminderSyncProvider.overrideWithValue(null),
           inboxMomentsProvider.overrideWithValue(null),
-          starterDataProvider.overrideWith(_Chosen.new),
+          playerStatsProvider.overrideWithValue(_stats),
         ],
         child: MaterialApp.router(
           theme: AppTheme.light,

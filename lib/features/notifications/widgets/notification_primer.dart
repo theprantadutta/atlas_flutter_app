@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:atlas_flutter_app/core/gamification/days.dart';
 import 'package:atlas_flutter_app/core/logging/app_logger.dart';
 import 'package:atlas_flutter_app/features/notifications/providers/notification_engine.dart';
 import 'package:atlas_flutter_app/shared/providers/core_providers.dart';
@@ -61,18 +62,30 @@ Future<bool> showNotificationPrimer(BuildContext context, WidgetRef ref) async {
   return false;
 }
 
-/// Show the primer once, when Atlas has earned the ask.
+/// Whether Atlas has earned the notification ask: the person has [tended]
+/// something, or it's a later day than the one they set up on (so someone who
+/// comes back without tending can still ask to be reminded). A missing
+/// [setupDay] means they set up before it was recorded.
+bool notificationAskEarned({
+  required bool tended,
+  required String? setupDay,
+  required DateTime now,
+}) =>
+    tended || setupDay != dayKey(now);
+
+/// Show the primer once, when Atlas has earned the ask
+/// ([notificationAskEarned]).
 ///
-/// Skipped when it has already been asked, when permission is already granted
-/// (including someone who turned it on from system settings), and while the
-/// first-run tour is still on screen, so the two never overlap.
+/// Skipped when it has already been asked, and when permission is already
+/// granted (including someone who turned it on from system settings).
+/// [settle] lets whatever just happened finish first, and [stillWelcome] is
+/// checked after it, in case the person has moved on.
 Future<void> maybeShowNotificationPrimer(
   BuildContext context,
   WidgetRef ref, {
-  required bool tourFinished,
+  required Duration settle,
+  required bool Function() stillWelcome,
 }) async {
-  if (!tourFinished) return;
-
   final prefs = await SharedPreferences.getInstance();
   if (prefs.getBool(_kPrimerShown) ?? false) return;
 
@@ -84,9 +97,8 @@ Future<void> maybeShowNotificationPrimer(
     return;
   }
 
-  // Let Home settle before interrupting it.
-  await Future<void>.delayed(const Duration(milliseconds: 900));
-  if (!context.mounted) return;
+  await Future<void>.delayed(settle);
+  if (!context.mounted || !stillWelcome()) return;
 
   await showNotificationPrimer(context, ref);
   await prefs.setBool(_kPrimerShown, true);

@@ -117,6 +117,8 @@ login 11, signup 2, setup 7. That is ~70% lost between the intro and setup.
 | 2026-12-03 | Play listing repositioned: "Atlas: Self-Care Habit Tracker", gentle no-guilt copy; Indonesian, Hindi and Spanish (LatAm) listings added | Search-term mix, listing visitors by country, conversion, 28 days after approval |
 | 2026-12-03 | Lower Play prices for new subscribers in IN, ID, BD, PK, PH (e.g. India Rs 1,150 to 299 a month) | paywall_view to purchase_start to purchase_complete by country |
 | 2.1.4 | Store rating prompt after a fully tended day (`review_prompt`) | Play ratings count (was 0), review_prompt events |
+| 2.1.5 | First minute: no examples question, no automatic tour, reminders asked after the first tend (or on a later day), "Start here" with a do-it-now first step at the top of Home | Share of `setup_complete` users with `first_tend`, app version 2.1.5 only. Before: 5 of 14 |
+| 2.1.5 | `page`, `focus_count` and `trial` sent as text | "Intro page" and "Setup focus count" stop showing "(not set)" |
 
 ## Readings
 
@@ -173,3 +175,26 @@ first_tend 3, day0_three_tends 1. Day 1 retention is about 5%.
 **Biggest leak: Home to first habit.** 14 people reached Home, 3 ever tended.
 A new person meets the examples sheet, a 3-step tour and the reminders sheet
 before they can tap Tend. That this causes the drop is a hypothesis.
+
+### 2026-12-24, second look: every new person's path (Nov 26 to Dec 23)
+
+Read in GA > Explore > **"First-run paths by hour and city"** (free form tab: hour,
+city, event, screen). At this size that is close to one row group per person, and it
+answers what the totals can't.
+
+Correction: "14 reached Home, 3 tended" above mixed in existing users. Counted per
+person, leaving out one likely Apple reviewer, **14 people finished setup and 5
+completed something**; 9 did not.
+
+- **7 of the 9 opened tabs beyond Home**, so they were already past the examples sheet,
+  the tour and the reminders sheet. The popups alone don't explain it.
+- **5 of the 14 uninstalled on their first visit**; one of them had completed a day.
+- One person stays: about two weeks of daily use.
+- One person needed three sign-up attempts over 13 days. The first two have no
+  outcome event at all, so the cause is unknown.
+
+Working theory, not proven: people looked for something to do and most starter habits
+can't be done on the spot ("Wind down before bed"), nor is it obvious what "Tend" does.
+
+Also found: numbers sent to a GA custom dimension show as "(not set)". Send text.
+Values for custom metrics (`minutes`) stay numbers.

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:atlas_flutter_app/core/gamification/days.dart';
 import 'package:atlas_flutter_app/features/auth/providers/auth_provider.dart';
 
 import 'package:atlas_flutter_app/features/habits/providers/habit_providers.dart';
@@ -15,6 +16,16 @@ const _kIntroSeen = 'atlas_intro_seen';
 /// Account-level: the personalisation step shown after sign-in.
 const _kSetupComplete = 'atlas_setup_complete';
 const _kCoachMarksSeen = 'atlas_coach_marks_seen';
+
+/// The local day setup was finished, as a day key. Missing for anyone who set
+/// up before this was recorded.
+const _kSetupDay = 'atlas_setup_day';
+
+/// The first thing on a new person's Home: small enough to do on the spot, so
+/// the first tend is seconds away. Most starter habits belong to later in the
+/// day, and people who opened Atlas to nothing they could do right then looked
+/// around and left (docs/ANALYTICS.md, 2026-12-24).
+const kFirstStepTitle = 'Take three slow breaths';
 
 /// A gentle starting intention the user can pick during onboarding. Each area
 /// seeds a couple of matching habits so the world has something to tend on day
@@ -123,6 +134,7 @@ class OnboardingState {
     this.introSeen = false,
     this.setupComplete = false,
     this.coachMarksSeen = false,
+    this.setupDay,
   });
 
   final bool loaded;
@@ -130,17 +142,22 @@ class OnboardingState {
   final bool setupComplete;
   final bool coachMarksSeen;
 
+  /// The day key setup was finished on, when known.
+  final String? setupDay;
+
   OnboardingState copyWith({
     bool? loaded,
     bool? introSeen,
     bool? setupComplete,
     bool? coachMarksSeen,
+    String? setupDay,
   }) {
     return OnboardingState(
       loaded: loaded ?? this.loaded,
       introSeen: introSeen ?? this.introSeen,
       setupComplete: setupComplete ?? this.setupComplete,
       coachMarksSeen: coachMarksSeen ?? this.coachMarksSeen,
+      setupDay: setupDay ?? this.setupDay,
     );
   }
 }
@@ -187,6 +204,7 @@ class OnboardingController extends Notifier<OnboardingState> {
       introSeen: prefs.getBool(_kIntroSeen) ?? false,
       setupComplete: prefs.getBool(_kSetupComplete) ?? false,
       coachMarksSeen: prefs.getBool(_kCoachMarksSeen) ?? false,
+      setupDay: prefs.getString(_kSetupDay),
     );
   }
 
@@ -200,10 +218,20 @@ class OnboardingController extends Notifier<OnboardingState> {
 
   /// Finish setup, seeding habits for each chosen focus area. Everything is
   /// written to Drift first (offline-first) and marked dirty for later sync.
-  /// Passing an empty set simply starts with a clean slate.
+  /// Everyone also gets one small thing for right now ([kFirstStepTitle]), a
+  /// one-off that is gone once it's done.
+  ///
+  /// The Home tour doesn't follow: people find their own way around, and it
+  /// stood between them and their first tend. It stays under "Replay the tour".
   Future<void> completeSetup({Set<String> focusIds = const {}}) async {
+    final userId = ref.read(currentUserIdProvider);
+    final today = DateTime.now();
+    await ref.read(taskActionsProvider).createFirstStep(
+          userId: userId,
+          title: kFirstStepTitle,
+          category: 'mindfulness',
+        );
     if (focusIds.isNotEmpty) {
-      final userId = ref.read(currentUserIdProvider);
       final habits = ref.read(habitActionsProvider);
       for (final area in kFocusAreas.where((a) => focusIds.contains(a.id))) {
         for (final (title, note) in area.habits) {
@@ -218,7 +246,14 @@ class OnboardingController extends Notifier<OnboardingState> {
     }
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_kSetupComplete, true);
-    state = state.copyWith(loaded: true, setupComplete: true);
+    await prefs.setBool(_kCoachMarksSeen, true);
+    await prefs.setString(_kSetupDay, dayKey(today));
+    state = state.copyWith(
+      loaded: true,
+      setupComplete: true,
+      coachMarksSeen: true,
+      setupDay: dayKey(today),
+    );
   }
 
   /// Remember that the Home coach marks have been shown.
