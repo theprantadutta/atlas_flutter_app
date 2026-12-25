@@ -1,24 +1,24 @@
 # App Store Connect: handover for a macOS session
 
-Last updated 2026-12-03 by the macOS session that worked through this list.
+Last updated 2026-12-25. First written 2026-12-03 by the macOS session that worked through this list.
 Each step says why, with the real numbers behind it. Steps 1 to 5 are done;
 see the status block below for what actually happened, including three places
 where reality did not match the plan.
 
-## Next for a macOS session: ship 2.1.5 (21), added 2026-12-24
+## Status: 2.1.5 (21) submitted 2026-12-25
 
-2.1.4 is live on the App Store. 2.1.5 improves the first minute after setup;
-the reasons and numbers are in `docs/ANALYTICS.md` (2026-12-24, second look).
+2.1.5 (21) is Waiting for Review with new What's New text in all four languages,
+new screenshots and, for the first time, app previews. It releases by itself
+once approved. The reasons for the release are in `docs/ANALYTICS.md`
+(2026-12-24, second look).
 
-1. Pull master, build and upload 2.1.5 (21).
-2. Test on a real iPhone, fresh install, "Try it without an account":
-   - Setup leads straight to Home: no examples question, no tour, no sheet.
-   - "Start here" is under the hero with "Take three slow breaths" and Tend.
-   - After Tend, the reminders sheet comes about 4 seconds later, once.
-   - Make an account afterwards: what was tended must still be there.
-3. What's New, all languages: copy from `docs/store_listings/RELEASE_NOTES_2.1.5.md`.
-4. The screenshots are still the old design (step 6 below). Best done now, before
-   the New Year posts send people to the page.
+Tested on a fresh install in the iPhone 18 Pro Max simulator (iOS 27), without
+an account: setup leads straight to Home, "Start here" shows "Take three slow
+breaths", Tend works, and the reminders sheet comes once, a few seconds later.
+
+**Not tested:** making a real account after using the app as a guest (only the
+automated tests cover it, `reassign_user_test.dart`), and anything on a real
+iPhone.
 
 ## Status after the macOS session (2026-12-03)
 
@@ -29,7 +29,7 @@ the reasons and numbers are in `docs/ANALYTICS.md` (2026-12-24, second look).
 | 3. Listing positioning | Done. Subtitle, keywords, description and promotional text applied in en-US. Name kept. |
 | 4. Localizations | Done. Indonesian, Hindi and Spanish (Mexico) added, each with its own name, subtitle, keywords, description, promotional text and What's New. |
 | 5. Regional prices | Done for 4 countries, effective Dec 4, 2026. See the corrections below. |
-| 6. Screenshots | **Not done.** The 30 screenshots that went to review are the ones carried over from 2.1.2, which still show the pre-Daylight design. |
+| 6. Screenshots | Done 2026-12-25 with 2.1.5. See step 6. |
 | 7. Server notifications | Nothing to do. Already set. |
 | 8. macOS | Not started. |
 
@@ -48,8 +48,7 @@ Three corrections to this document, found by doing the work:
    manual pricing in those 4 countries, so Apple will not auto-adjust them for
    tax or exchange rates.
 
-Still open, in priority order: the device test in step 2.4, the screenshots in
-step 6, then steps 8 and 9.
+Still open, in priority order: the device test in step 2.4, then steps 8 and 9.
 
 Related files:
 - `docs/ANALYTICS.md`: events, baseline numbers, how to judge each change.
@@ -195,19 +194,21 @@ Why: the old prices were straight exchange-rate conversions (₹1,150 a month
 in India, about 3 times ChatGPT Go's ₹399). Choose "keep current price for
 existing subscribers" when asked.
 
-### 6. Screenshots (NOT DONE)
+### 6. Screenshots and previews (DONE 2026-12-25)
 
-- The iOS screenshots still show the old, pre-Daylight design
-  (`ios_app_store_screenshots/`, `ipad_app_store_screenshots/`). Capture a
-  new set on a simulator or iPhone with the example data on (lead with the
-  growing world, the habit list and Aurora's letter, not the login screen).
-  Sizes: 6.9" iPhone (1320x2868) is the required set; 13" iPad if the iPad
-  app stays enabled.
-- Localized captions: the Play set has Indonesian and Spanish captions made
-  by `tool/screenshots/compose_localized.py` (strings in
-  `docs/store_listings/SCREENSHOT_CAPTIONS.md`). Run the same script against
-  the new iOS captures for the Indonesian and Spanish localizations.
-- The app UI itself is English only, so screenshots show English screens.
+- 8 screenshots and 1 preview each for iPhone and iPad, in English, Indonesian
+  and Spanish (Mexico). Hindi has no translated captions, so it uses the
+  English set. The app UI is English only, so the screens are too.
+- Raw captures: `ios_screenshots/`, `ipad_screenshots/` (made-up user). Compose
+  them with `python3 tool/screenshots/compose_ios.py --device ios|ipad
+  --lang en|id|es-419`. Captions live in `tool/screenshots/compose_localized.py`.
+- Upload sizes: the iPhone slot (medium display, Dynamic Island) takes
+  1206x2622, so resize the 1320x2868 files first. Apple uses that slot for
+  every iPhone size. The iPad 13" slot takes 2064x2752 as is.
+- Previews are in `app_previews/`: iPhone 886x1920, iPad 1200x1600, 15 to 30
+  seconds, 30 fps, with a silent audio track.
+- Media Manager says the English set covers all languages. Pick the language in
+  its menu before uploading to give a language its own set.
 
 ### 7. Server notifications check
 
